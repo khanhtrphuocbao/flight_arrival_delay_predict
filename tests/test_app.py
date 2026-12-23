@@ -28,3 +28,8 @@ def test_page_survives_narrow_filters(view):
 def test_entry_point_opens_overview():
     app = AppTest.from_file("../app.py", default_timeout=180).run()
     assert not app.exception and "reliable" in app.title[0].value
+
+
+def test_navigation_does_not_use_the_sidebar():
+    app = AppTest.from_file("../app.py", default_timeout=180).run()
+    assert not app.sidebar.children
