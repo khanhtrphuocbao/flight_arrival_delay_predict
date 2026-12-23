@@ -12,7 +12,8 @@ cards = st.columns(5)
 cards[0].metric("Flights", f"{s['flights']:,}")
 cards[1].metric("Arrived late", f"{s['late']:.1%}")
 cards[2].metric("Cancelled", f"{s['cancelled']:.1%}")
-cards[3].metric("Typical arrival", f"{abs(s['median_delay']):.0f} min {'early' if s['median_delay'] < 0 else 'late'}", help="Median flight")
+early = s["median_delay"] < 0
+cards[3].metric(f"Median, {'early' if early else 'late'}", f"{abs(s['median_delay']):.0f} min", help="Half of all flights landed at least this early." if early else "Half of all flights landed at least this late.")
 cards[4].metric("Average wait when late", f"{s['late_minutes']:.0f} min")
 
 daily = fl.daily_disruption(df)
