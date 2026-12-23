@@ -1,13 +1,13 @@
 import streamlit as st
 
-st.set_page_config(page_title="Reporting-Airline Ontime Performance", layout='wide',
-                   page_icon=':airplane:')
+st.set_page_config(page_title="US flight delays, early 2022", page_icon=":airplane:", layout="wide")
 
-st.markdown('# Reporting-Airline Ontime Performance')
-st.image('assets/images/airport.jpg', width='stretch')
-st.markdown("""
-Reporting carriers are required to (or voluntarily) report on-time data
-for flights they operate: on-time arrival and departure data 
-for non-stop domestic flights by month and year, by carrier 
-and by origin and destination airport. Includes scheduled and actual departure and arrival times, 
-causes of delay and cancellation, air time, and non-stop distance.""")
+st.html("<style>.block-container{padding-top:4rem}</style>")
+
+st.navigation([
+    st.Page("views/overview.py", title="Overview", icon=":material/monitoring:", default=True),
+    st.Page("views/airlines.py", title="Airlines", icon=":material/airlines:"),
+    st.Page("views/airports.py", title="Airports", icon=":material/location_on:"),
+    st.Page("views/timing.py", title="Best time to fly", icon=":material/schedule:"),
+    st.Page("views/predict.py", title="Predict a delay", icon=":material/calculate:"),
+], position="top").run()

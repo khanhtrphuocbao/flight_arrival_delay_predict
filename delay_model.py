@@ -69,6 +69,12 @@ def evaluate(df: pd.DataFrame, max_arr_delay: float | None = MAX_ARR_DELAY) -> d
     }
 
 
+def error_band(errors: pd.Series, coverage: float = 0.8) -> tuple[float, float]:
+    """Range that holds the given share of test errors (actual minus predicted)."""
+    tail = (1 - coverage) / 2
+    return float(errors.quantile(tail)), float(errors.quantile(1 - tail))
+
+
 if __name__ == "__main__":
     data = pd.read_csv("data/cleaned/2022_full.csv", parse_dates=["FlightDate"])
     for title, limit in (("ArrDelay <= 150 min", MAX_ARR_DELAY), ("all flights", None)):
