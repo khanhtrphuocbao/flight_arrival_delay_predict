@@ -6,10 +6,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import plotly.figure_factory as ff
 
-
-from sklearn.linear_model import LinearRegression
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import MinMaxScaler, StandardScaler
+from delay_model import FEATURES, TARGET, evaluate, fit, predict_one, score, select_rows, time_split
 
 
 
@@ -29,16 +26,14 @@ st.markdown(reduce_header_height_style, unsafe_allow_html=True)
 
 sns.set(font_scale=.5)
 
-@st.cache
+@st.cache_data
 def get_data(path):
     return pd.read_csv(path, parse_dates=['FlightDate'])
 
 
 df = get_data('./data/cleaned/2022_full.csv')
 
-df_ft=df[(df['ArrDelay'] <= 150) 
-        & (df['FlightDate'] <= '2022-01-20')
-].drop(['Avg_Delay'], axis=1)
+df_ft = select_rows(df).drop(['Avg_Delay'], axis=1)
 
 df_ft=df_ft[['DayOfWeek', 'FlightDate', 'Reporting_Airline', 'Dest', 
             'CRSDepTime', 'DepTime', 'DepDelay', 'CRSArrTime', 'ArrTime',
@@ -51,21 +46,10 @@ st.markdown("""## **Model** - predict delay time at arrival""")
 
 
     
-train = df_ft[(df_ft['FlightDate'] < '2022-01-15')]
-test = df_ft[(df_ft['FlightDate'] >= '2022-01-15')&(df_ft['FlightDate'] <= '2022-01-20')]
-
-features, target = ['DepDelay', 'DepTime'], 'ArrDelay'
-
-x_train, x_test = train[features], test[features]
-y_train, y_test= train[target], test[target]
-
-
-pipe = Pipeline([
-    # ('scaler', MinMaxScaler()),
-    ('model', LinearRegression())    
-    ])
-pipe.fit(x_train, y_train)
-y_pred = pipe.predict(x_test)
+train, test = time_split(df_ft)
+y_test = test[TARGET]
+model = fit(train)
+y_pred = model.predict(test[FEATURES])
 
 with st.expander("", True):
     col1, col2, col3 = st.columns(3)
@@ -77,9 +61,9 @@ with st.expander("", True):
     with col3:
         deptime = st.time_input('Departure time')
 
-    res = pipe.predict([[depdelay, deptime.hour * 60 + deptime.minute]])
+    res = predict_one(model, depdelay, deptime.hour, deptime.minute)
 
-    st.metric('Predicted arrival delay', f'{round(res[0],4)} mins')
+    st.metric('Predicted arrival delay', f'{res:.1f} mins')
 
 
 
@@ -116,7 +100,7 @@ with st.expander("Heatmap and Delay-time distribution", False):
 
         figejemplo = ff.create_distplot(hist_data, group_labels,  show_hist=True, show_rug=False)
 
-        st.plotly_chart(figejemplo, use_container_width=True)
+        st.plotly_chart(figejemplo, width='stretch')
 
     
 
@@ -130,7 +114,8 @@ with st.expander("after removing unexpected values (`DepDelay` > 150 mins)", Fal
     
 
         fig, ax = plt.subplots()
-        sns.heatmap(df_ft.drop(['Reporting_Airline', 'Dest', ], axis=1).corr(), mask=mask, annot=True)
+        corr_ft = df_ft.drop(columns=['Reporting_Airline', 'Dest', 'FlightDate']).corr()
+        sns.heatmap(corr_ft, mask=np.triu(np.ones_like(corr_ft)), annot=True)
         st.write(fig)
     with col2:
         hist_data = df_ft[['ArrDelay','DepDelay']].to_numpy().T
@@ -138,7 +123,7 @@ with st.expander("after removing unexpected values (`DepDelay` > 150 mins)", Fal
 
         figejemplo = ff.create_distplot(hist_data, group_labels,  show_hist=True, show_rug=False)
 
-        st.plotly_chart(figejemplo, use_container_width=True)
+        st.plotly_chart(figejemplo, width='stretch')
 
 df_ft['isWeekday'] = df_ft['DayOfWeek'] < 6
 
@@ -183,14 +168,13 @@ Test set: flight from 15 - 20/01/2022""")
         fig, ax = plt.subplots()
         sns.regplot(x=y_pred, y=y_test)
         ax.set(xlabel='fitted value', ylabel='actual value')
-        plt.legend()
         st.write(fig)
 
     
     with col2:
         fig, ax = plt.subplots()
-        sns.distplot(y_pred, hist=False, color='r', label='fitted value')
-        sns.distplot(y_test, hist=False, color='b', label='actual value')
+        sns.kdeplot(y_pred, color='r', label='fitted value')
+        sns.kdeplot(y_test, color='b', label='actual value')
         plt.legend()
         st.write(fig)
 
@@ -200,18 +184,12 @@ with st.expander("", True):
 
     col1, col2, col3, col4 = st.columns(4)
 
-    from sklearn.metrics import mean_absolute_error,mean_squared_error
-  
-    mae = mean_absolute_error(y_true=y_test,y_pred=y_pred)
-    mse = mean_squared_error(y_true=y_test,y_pred=y_pred)
-    rmse = mean_squared_error(y_true=y_test,y_pred=y_pred,squared=False)
-    r2 = pipe.score(x_test, y_test)
+    metrics = score(y_test, y_pred)
+    baseline = evaluate(df)['baseline']
 
-    col1.metric("MAE", round(mae,4))
-    col2.metric("MSE", round(mse, 4))
-    col3.metric("RMSE", round(rmse,4))
-    col4.metric("R2", round(r2,4))
-
-
-
-
+    col1.metric("MAE (mins)", f"{metrics.mae:.2f}")
+    col2.metric("RMSE (mins)", f"{metrics.rmse:.2f}")
+    col3.metric("R2", f"{metrics.r2:.3f}")
+    col4.metric("Baseline MAE (mins)", f"{baseline.mae:.2f}")
+    st.caption("Baseline: departure delay plus the average offset seen in the train set. "
+               "Flights arriving more than 150 minutes late are excluded.")

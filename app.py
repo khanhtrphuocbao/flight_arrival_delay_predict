@@ -4,7 +4,7 @@ st.set_page_config(page_title="Reporting-Airline Ontime Performance", layout='wi
                    page_icon=':airplane:')
 
 st.markdown('# Reporting-Airline Ontime Performance')
-st.image('assets/images/airport.jpg', use_column_width=True)
+st.image('assets/images/airport.jpg', width='stretch')
 st.markdown("""
 Reporting carriers are required to (or voluntarily) report on-time data
 for flights they operate: on-time arrival and departure data 
