@@ -1,6 +1,7 @@
 import streamlit as st
 
-st.set_page_config(page_title="US flight delays, early 2022", page_icon=":airplane:", layout="wide")
+st.set_page_config(page_title="US flight delays, early 2022", page_icon=":airplane:", layout="wide",
+                   initial_sidebar_state="collapsed")  # keep the menu from covering the page on phones
 
 st.html("<style>.block-container{padding-top:4rem}</style>")
 
