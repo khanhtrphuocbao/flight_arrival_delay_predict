@@ -26,7 +26,7 @@ reduce_header_height_style = """
 st.markdown(reduce_header_height_style, unsafe_allow_html=True)
 
 
-@st.cache
+@st.cache_data
 def get_data(path):
     return pd.read_csv(path, parse_dates=['FlightDate'])
 
@@ -85,7 +85,7 @@ df_code = df_cleaned_selection[['CarrierDelay', 'WeatherDelay', 'NASDelay', 'Sec
 sum_delay = pd.DataFrame(df_code.sum(), columns=['minute']).reset_index()
 df_code = df_code.fillna(0)
 
-count = [[col, df_code[df_code[col] > 0].count()[0]]
+count = [[col, int((df_code[col] > 0).sum())]
          for col in df_code.columns]
 count_cause = pd.DataFrame(data=count, columns=['Cause', 'Count'])
 
@@ -112,7 +112,7 @@ with st.expander("Flight count over time", True):
                     "Avg_Delay": "Flight count"},)
     # fig.update_traces(line_color='black')
 
-    col0[0].plotly_chart(fig, use_container_width=True)
+    col0[0].plotly_chart(fig, width='stretch')
 
 #---------------------------- [ DATA OVERVIEW ] ----------------------------
 
@@ -188,7 +188,7 @@ with col1:
             )
         fig.update_layout(legend = dict(font = dict(size = 8)),
                     legend_title = dict(font = dict(size = 8)))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
 
 
@@ -219,7 +219,7 @@ with col2:
                                     )
                 )
 
-    col2.plotly_chart(fig, use_container_width=True)
+    col2.plotly_chart(fig, width='stretch')
 
 
 
@@ -241,7 +241,7 @@ with col3:
     )
 
     col_2_bar.update_layout(showlegend=False)
-    col3.plotly_chart(col_2_bar, use_container_width=True)
+    col3.plotly_chart(col_2_bar, width='stretch')
 
 
 
@@ -277,7 +277,7 @@ with st.expander("**Delay Analysis**", True):
                     )
         fig.update_layout(xaxis_title="flight count")
         
-        col2.plotly_chart(fig, use_container_width=False)
+        col2.plotly_chart(fig, width='content')
 
     mean = df_cleaned_selection[['DepDelay', 'ArrDelay']].groupby(
         df_cleaned_selection['Reporting_Airline']).mean().reset_index()
@@ -298,7 +298,7 @@ with st.expander("**Delay Analysis**", True):
             color_discrete_sequence=colors_a[::-1]
         )
         fig.update_layout(legend_title='', xaxis_title="average delay time (minute)")
-        col3.plotly_chart(fig, use_container_width=False)
+        col3.plotly_chart(fig, width='content')
 
 #---------------------------- [ ROW 3 - AIRLINE ] ----------------------------
 
@@ -351,9 +351,9 @@ def draw_map(df):
         
         
         try:
-            lat1, lon1,lat2, lon2=airports[df_count.iloc[i][0]]['lat'], airports[df_count.iloc[i][0]]['lon'], airports[df_count.iloc[i][1]]['lat'],  airports[df_count.iloc[i][1]]['lon']
+            lat1, lon1,lat2, lon2=airports[df_count['Origin'].iloc[i]]['lat'], airports[df_count['Origin'].iloc[i]]['lon'], airports[df_count['Dest'].iloc[i]]['lat'], airports[df_count['Dest'].iloc[i]]['lon']
             folium.PolyLine([[lat1, lon1],  [lat2, lon2]],weight = 0.2).add_to(m)
-        except:
+        except KeyError:  # airport code missing from the IATA table
             pass
     list_airport=[*list(df_count['Origin']), *list(df_count['Dest'])]
     airport=set(list_airport)
@@ -367,7 +367,7 @@ def draw_map(df):
                     html='<div style="font-size: 8pt">'+i+'</div>',
                     )
                 ).add_to(m)
-        except:
+        except KeyError:  # airport code missing from the IATA table
             pass
 
     return m
