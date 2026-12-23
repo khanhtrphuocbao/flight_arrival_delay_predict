@@ -25,10 +25,11 @@ spots = busy.join(places[["lat", "lon"]]).dropna(subset=["lat"]).sort_values("fl
 fig = go.Figure(go.Scattergeo(
     lat=spots["lat"], lon=spots["lon"], text=spots["label"], customdata=np.stack([spots["late_share"], spots["flights"]], axis=-1),
     hovertemplate="%{text}<br>%{customdata[0]:.1%} arrived late<br>%{customdata[1]:,} flights<extra></extra>",
-    marker=dict(size=np.sqrt(spots["flights"] / spots["flights"].max()) * 38 + 5, color=spots["late_share"], colorscale=ui.SEQUENTIAL,
-                line=dict(color="white", width=1.5), opacity=0.92, colorbar=dict(title="Late", tickformat=".0%", thickness=12, len=0.7))))
+    marker=dict(size=np.sqrt(spots["flights"] / spots["flights"].max()) * 24 + 4, color=spots["late_share"], colorscale=ui.SEQUENTIAL,
+                line=dict(color="white", width=1), opacity=0.92,
+                colorbar=dict(title=dict(text="Late", side="top"), tickformat=".0%", thickness=12, orientation="h", y=-0.02, yanchor="top", len=0.6))))
 fig.update_geos(scope="usa", bgcolor="rgba(0,0,0,0)", landcolor="#f3f4f6", subunitcolor="#d9dce1", lakecolor="white")
-ui.show("Late flights by departure airport", ui.style(fig, 520),
+ui.show("Late flights by departure airport", ui.style(fig, 460),
         f"The {len(busy)} busiest airports. A bigger circle means more flights, a darker one more late arrivals. "
         "Puerto Rico lies outside this map but its airports can appear in the lists below.")
 

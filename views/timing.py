@@ -21,7 +21,7 @@ best, worst = by_hour["late_share"].idxmin(), by_hour["late_share"].idxmax()
 
 hours = [clock(h) for h in by_hour.index]
 fig = go.Figure(go.Bar(x=hours, y=by_hour["late_share"], marker=dict(color=[ui.BLUE if h in (best, worst) else ui.GRAY for h in by_hour.index], cornerradius=4),
-                       text=[f"{v:.0%}" if h in (best, worst) else "" for h, v in by_hour["late_share"].items()], textposition="outside", cliponaxis=False,
+                       text=[f"{v:.0%}" if h in (best, worst) else "" for h, v in by_hour["late_share"].items()], textposition="outside", cliponaxis=False, constraintext="none", textangle=0,
                        customdata=by_hour["arrived"], hovertemplate="%{x}: %{y:.1%} late<br>%{customdata:,} arrivals<extra></extra>"))
 fig.update_xaxes(title="Scheduled departure hour", showgrid=False)
 ui.show("Delays build up through the day", ui.style(fig, 340, "y"),
