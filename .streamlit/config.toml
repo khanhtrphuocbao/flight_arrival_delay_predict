@@ -1,0 +1,6 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+textColor = "#191919"
+font = "sans-serif"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600"]
